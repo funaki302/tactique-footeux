@@ -42,6 +42,15 @@ function filter() {
 const LOGO = '<g fill="none" stroke="currentColor" stroke-width="24" stroke-linecap="round"><path d="M55 28.6A44 44 0 1 1 28.6 55"/><path d="M185 111.3A44 44 0 1 1 211.3 85"/></g><g fill="currentColor"><circle cx="55" cy="28.6" r="17"/><circle cx="28.6" cy="55" r="17"/><circle cx="185" cy="111.3" r="17"/><circle cx="211.3" cy="85" r="17"/></g><polygon points="120,34 125.5,63.5 146,70 125.5,76.5 120,106 114.5,76.5 94,70 114.5,63.5" fill="#FF3B1F"/>';
 const CREDIT = `<footer class="credit"><svg viewBox="0 0 240 140" aria-hidden="true">${LOGO}</svg><p>Application conçue par <b>infinity dev</b></p></footer>`;
 
+// Options de la liste Système : systèmes de base, puis « Mes formations » du format en cours
+function sysOptions() {
+  const mine = CUSTOM.filter(c => c.fmt === S.fmt);
+  if (S.customF && S.customF.fmt === S.fmt && !mine.some(c => c.name === S.customF.name)) mine.push(S.customF);
+  const opt = (v, l) => `<option value="${esc(v)}"${v === S.formation ? ' selected' : ''}>${esc(l)}</option>`;
+  return `<optgroup label="Systèmes">${FORMATIONS[S.fmt].map(f => opt(f, f)).join('')}</optgroup>`
+    + (mine.length ? `<optgroup label="Mes formations">${mine.map(c => opt(c.name, `${c.name} (${c.base})`)).join('')}</optgroup>` : '');
+}
+
 /* ---------- Équipe ---------- */
 const TRASH = '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
 const PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
@@ -63,6 +72,10 @@ ${on ? '' : '<span class="badge">Banc</span>'}<button class="x" data-del="${esc(
   }).join('');
   const n = S.lineup.filter(Boolean).length;
   return `${head('Équipe', `${esc(S.team)} · ${n} sur le terrain`)}
+<section class="card only-mb"><h2>Format et système</h2>
+<div class="field">Joueurs par équipe<div class="seg pseg" role="group" aria-label="Joueurs par équipe">${[5, 7, 9, 11].map(f => `<button data-pfmt="${f}" aria-pressed="${S.fmt === f}" aria-label="${f} contre ${f}">${f}</button>`).join('')}</div></div>
+<label class="field">Système<select class="sel" data-psys>${sysOptions()}</select></label>
+<p class="note">Changer de format ou de système efface les étapes.</p></section>
 <section class="card"><h2>Composition sur le terrain</h2>
 <div class="slots">${slots}</div>
 <p class="note">Choisir un joueur déjà placé échange les deux joueurs.</p></section>
@@ -206,6 +219,7 @@ function onInput(e) {
 }
 async function onChange(e) {
   const t = e.target;
+  if (t.dataset.psys !== undefined) { stop(); ui.step = -1; setFormat(S.fmt, t.value); return; }
   if (t.dataset.slot !== undefined) {
     before();
     const i = +t.dataset.slot, id = t.value || null, j = id ? S.lineup.indexOf(id) : -1;
@@ -228,6 +242,7 @@ async function onChange(e) {
 function onClick(e) {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.lt) { libTab = b.dataset.lt; query = ''; msg = ''; render(); el.querySelector(`[data-lt="${libTab}"]`)?.focus(); return; }
+  if (b.dataset.pfmt) { const f = +b.dataset.pfmt; if (f !== S.fmt) { stop(); ui.step = -1; setFormat(f, FORMATIONS[f][0]); } return; }
   if (b.dataset.fuse) { stop(); ui.step = -1; fmsg = null; setFormat(S.fmt, b.dataset.fuse); return; }
   if (b.dataset.frm) { deleteFormation(b.dataset.frm); fmsg = { ok: 'Formation supprimée.' }; render(); return; }
   if (b.dataset.act === 'fsave') { stop(); fmsg = saveFormation(el.querySelector('#fName').value || ''); render(); return; }

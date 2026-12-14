@@ -71,7 +71,8 @@ js/app.js       Point d'entrée : relie en-tête, outils, séquence et panneau
 - Signature : « Application conçue par infinity dev » avec le logo infinity (`CREDIT` dans panels.js, ajouté en bas de chaque onglet du panneau). Le logo sert aussi d'icône d'onglet (favicon en SVG dans index.html). Police Syne 800 pour le mot « infinity dev ».
 - Panneau : titre de page (`.ph`), sections en cartes (`.card`). Tactiques a deux sous-onglets (`libTab` : « Mes tactiques » d'abord, puis « Scénarios »), une recherche (`#q`, filtrage sans reconstruire le panneau) et une miniature du terrain par tactique (`thumb()`).
 - Téléphone (≤ 760 px) : en-tête sur deux lignes, navigation blanche en bas (Terrain / Équipe / Style / Tactiques). `body[data-view=pitch|panel]` choisit l'écran affiché ; le terrain caché reste dessiné (opacité 0, `inert`), car un SVG en `display:none` casse les dégradés des maillots utilisés par l'écusson. L'onglet « Terrain » (`.only-m`) n'existe que sur téléphone. `isPhone()` est défini dans panels.js.
-- Écrans bas (≤ 760 px de haut) : contrôles plus compacts ; sous 680 px, libellés des outils et ligne d'aide masqués.
+- Téléphone, terrain le plus grand possible : en-tête sur une seule ligne (format et système passent dans la carte « Format et système » de l'onglet Équipe, `.only-mb`, `data-pfmt` / `data-psys`, options par `sysOptions()`), outils et interrupteurs sur une seule rangée (`.toolbar`), aide de l'outil affichée dans la bulle `#say` au changement d'outil, consigne sur une ligne, barre du bas de 62 px masquée pendant la saisie. Sous 640 px de haut, libellés des outils masqués.
+- Ne pas utiliser `scrollIntoView` dans le terrain : sur téléphone il faisait défiler toute la page (en-tête et menu remontaient). La rangée d'étapes défile en réglant `scrollLeft`.
 - Une étape ouverte affiche une croix sur sa pastille pour la supprimer (il n'y a plus de bouton séparé).
 - La fenêtre Partager devient un panneau qui monte du bas sur téléphone.
 

@@ -15,11 +15,7 @@
     if (document.activeElement !== $('#team')) $('#team').value = S.team;
     document.querySelectorAll('#fmt button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === S.fmt));
     // Systèmes de base, puis « Mes formations » de ce format (et celle de la tactique ouverte si elle vient d'ailleurs)
-    const mine = CUSTOM.filter(c => c.fmt === S.fmt);
-    if (S.customF && S.customF.fmt === S.fmt && !mine.some(c => c.name === S.customF.name)) mine.push(S.customF);
-    const opt = (v, l) => `<option value="${esc(v)}"${v === S.formation ? ' selected' : ''}>${esc(l)}</option>`;
-    $('#formation').innerHTML = `<optgroup label="Systèmes">${FORMATIONS[S.fmt].map(f => opt(f, f)).join('')}</optgroup>`
-      + (mine.length ? `<optgroup label="Mes formations">${mine.map(c => opt(c.name, `${c.name} (${c.base})`)).join('')}</optgroup>` : '');
+    $('#formation').innerHTML = sysOptions();
     $('.sys span').textContent = 'Système ' + S.formation;
     // Bouton clair / sombre : l'icône montre le mode vers lequel on passe
     const dark = isDark();
@@ -45,13 +41,16 @@
       return `<span class="stepw${cur ? ' cur' : ''}" role="listitem"><button class="step" data-step="${i}" aria-current="${i === ui.step}">${done ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' : ''}Étape ${i + 1}</button>${cur ? `<button class="stepx" data-del="${i}" aria-label="Supprimer l'étape ${i + 1}" title="Supprimer l'étape"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>` : ''}</span>`;
     }).join('');
     $('#addStep').disabled = ui.playing;
-    $('#steps .stepw.cur')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    // Fait défiler seulement la rangée d'étapes (scrollIntoView faisait remonter toute la page sur téléphone)
+    const cur = $('#steps .stepw.cur'), row = $('#steps');
+    if (cur) { const l = cur.offsetLeft - row.offsetLeft, r = l + cur.offsetWidth; if (l < row.scrollLeft) row.scrollLeft = l; else if (r > row.scrollLeft + row.clientWidth) row.scrollLeft = r - row.clientWidth; }
     // Consigne de l'étape ouverte
     const sn = $('#stepNote'), fr = ui.step >= 0 && !ui.playing ? S.frames[ui.step] : null;
     $('#noteCard').hidden = !fr;
     if (fr) {
       if (document.activeElement !== sn) sn.value = fr.note || '';
       $('#noteLbl').textContent = `Consigne de l'étape ${ui.step + 1}`;
+      sn.placeholder = isPhone() ? `Consigne de l'étape ${ui.step + 1} (facultatif)` : 'Facultatif, par exemple : le tireur dépose le ballon au premier poteau';
       count();
     }
     $('#shareBtn').disabled = ui.playing;
@@ -95,7 +94,7 @@
   });
 
   // Outils
-  document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { ui.tool = b.dataset.tool; tools(); draw(); }));
+  document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { ui.tool = b.dataset.tool; tools(); draw(); if (isPhone()) say(HINTS[ui.tool]); }));
   $('#tOpp').addEventListener('click', () => { before(); S.showOpp = !S.showOpp; emit('pitch'); });
   $('#tTrail').addEventListener('click', () => { ui.trails = !ui.trails; tools(); draw(); });
   $('#tClear').addEventListener('click', () => { before(); S.arrows = []; emit('pitch'); });
@@ -130,7 +129,7 @@
     if (ui.playing) return;
     before(); const f = snap(S); S.frames.push(f); const n = S.frames.length;
     ui.step = -1; emit('pitch');
-    $('#steps').lastElementChild?.scrollIntoView({ inline: 'end', block: 'nearest' });
+    $('#steps').scrollLeft = 1e6;
     const c = actionClip(f, n - 1);
     const done = () => {
       const e = c.end; S.home = e.home; S.opp = e.opp; S.ball = e.ball; S.arrows = [];
