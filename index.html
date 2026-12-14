@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172a46">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Tableau tactique</title>
+<meta name="author" content="infinity dev">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-10%20-10%20260%20160%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%231F5FD6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M55%2028.6A44%2044%200%201%201%2028.6%2055%22/%3E%3Cpath%20d%3D%22M185%20111.3A44%2044%200%201%201%20211.3%2085%22/%3E%3C/g%3E%3Cg%20fill%3D%22%231F5FD6%22%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2228.6%22%20r%3D%2217%22/%3E%3Ccircle%20cx%3D%2228.6%22%20cy%3D%2255%22%20r%3D%2217%22/%3E%3Ccircle%20cx%3D%22185%22%20cy%3D%22111.3%22%20r%3D%2217%22/%3E%3Ccircle%20cx%3D%22211.3%22%20cy%3D%2285%22%20r%3D%2217%22/%3E%3C/g%3E%3Cpolygon%20points%3D%22120%2C34%20125.5%2C63.5%20146%2C70%20125.5%2C76.5%20120%2C106%20114.5%2C76.5%2094%2C70%20114.5%2C63.5%22%20fill%3D%22%23FF3B1F%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="Tableau tactique de football pour entraîneur amateur : on place les joueurs sur un terrain en 5, 7, 9 ou 11 contre autant, on trace des courses et des passes, puis on enregistre des étapes pour rejouer le mouvement en animation. Un éditeur de maillots permet de choisir le motif et les couleurs ou d'importer une image. Les tactiques se sauvegardent dans le navigateur, comme une application de line-up ou de tableau noir de coach.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Syne:wght@800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="crest" viewBox="0 0 40 40" aria-hidden="true"><use href="#kh"/></svg>
+    <label class="teamf"><span>Nom de l'équipe</span><input id="team" maxlength="40" autocomplete="off"></label>
+    <div class="hist">
+      <button id="themeBtn" class="icon" aria-label="Changer de thème"></button>
+      <button id="undo" class="icon" aria-label="Annuler" title="Annuler (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button id="redo" class="icon" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+    </div>
+  </div>
+  <div class="fmtrow">
+    <span class="fl" id="fmtLbl">Format</span>
+    <div class="seg" id="fmt" role="group" aria-labelledby="fmtLbl">
+      <button data-f="5">5</button><button data-f="7">7</button><button data-f="9">9</button><button data-f="11">11</button>
+    </div>
+    <label class="sys"><span>Système</span><select id="formation"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label>
+  </div>
+</header>
+
+<main class="app">
+  <section class="stage">
+    <div class="tools" role="toolbar" aria-label="Outils du terrain">
+      <button data-tool="move"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3 9 6M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span>Déplacer</span></button>
+      <button data-tool="run"><svg viewBox="0 0 24 24"><path d="M5 19C9 9 13 15 19 5"/><path d="M14 5h5v5"/></svg><span>Course</span></button>
+      <button data-tool="pass"><svg viewBox="0 0 24 24"><path d="M4 18 20 6" stroke-dasharray="3 3"/><path d="M16 6h4v4"/></svg><span>Passe</span></button>
+      <button data-tool="erase"><svg viewBox="0 0 24 24"><path d="M7 20h10"/><path d="m5.5 14.5 8-8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 19H8z"/></svg><span>Gomme</span></button>
+    </div>
+    <div class="subbar">
+      <p class="hint" id="hint"></p>
+      <div class="toggles">
+        <button id="tOpp" class="pill" aria-pressed="false">Adversaires</button>
+        <button id="tTrail" class="pill" aria-pressed="false">Traces</button>
+        <button id="tClear" class="pill" aria-label="Effacer les flèches" title="Effacer toutes les flèches">Effacer</button>
+      </div>
+    </div>
+    <div class="board"><p class="say" id="say" aria-live="polite"></p><svg id="pitch" role="img" aria-label="Terrain de football"></svg></div>
+    <div class="seq">
+      <div class="steprow">
+        <div class="steps" id="steps" role="list"></div>
+        <button id="addStep" class="addstep"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter l'étape</button>
+      </div>
+      <div class="notecard" id="noteCard" hidden>
+        <div class="nc-h"><label for="stepNote" id="noteLbl">Consigne de l'étape</label><span id="noteCount">0 / 160</span></div>
+        <input id="stepNote" maxlength="160" autocomplete="off" placeholder="Facultatif, par exemple : le tireur dépose le ballon au premier poteau">
+      </div>
+      <div class="seqbar">
+        <button id="play" class="play"><svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg><span>Lire</span></button>
+        <button id="playStep" class="playstep" hidden><span>Étape</span></button>
+        <button id="speed" class="sq" aria-label="Vitesse de lecture : 1 fois" title="Vitesse de lecture">×1</button>
+        <button id="shareBtn" class="sq share" aria-label="Partager la séquence" title="Vidéo, image ou fichier à envoyer à l'équipe"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg><span class="lbl">Partager</span></button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <nav class="tabs" role="tablist" aria-label="Navigation principale">
+      <button role="tab" data-tab="pitch" class="only-m"><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/></svg></i><span>Terrain</span></button>
+      <button role="tab" data-tab="team"><i><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2 5 5"/></svg></i><span>Équipe</span></button>
+      <button role="tab" data-tab="kit"><i><svg viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 2-1v11h10V9l2 1 2-4-5-3c-1 2-7 2-8 0z"/></svg></i><span>Style</span></button>
+      <button role="tab" data-tab="lib"><i><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></i><span>Tactiques</span></button>
+    </nav>
+    <div id="panel" role="tabpanel"></div>
+  </aside>
+</main>
+
+<dialog id="share" aria-labelledby="shTitle">
+  <div class="sh">
+    <header><h2 id="shTitle">Partager avec l'équipe</h2><button class="x" data-x="close" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="sh-opts">
+      <section class="sh-card main">
+        <div><h3>Vidéo de la séquence</h3><p class="sh-vnote"></p></div>
+        <button class="btn primary" data-x="video"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Créer la vidéo</button>
+      </section>
+      <section class="sh-card">
+        <div><h3>Image du terrain</h3><p>Les positions et les flèches affichées, en PNG.</p></div>
+        <button class="btn" data-x="img">Télécharger l'image</button>
+      </section>
+      <section class="sh-card">
+        <div><h3>Fichier de tactique</h3><p>À ouvrir dans cette application : votre coéquipier retrouve toutes les étapes et peut les modifier.</p></div>
+        <div class="row-btns"><button class="btn" data-x="json">Télécharger</button><label class="btn">Importer un fichier<input type="file" accept=".json,application/json" data-x="import" hidden></label></div>
+      </section>
+    </div>
+    <div class="sh-prog" hidden><div class="bar"><i></i></div><span></span><button class="btn" data-x="cancel">Annuler</button></div>
+    <div class="sh-result" hidden>
+      <video controls playsinline loop muted></video>
+      <div class="row-btns"><button class="btn primary" data-x="dl">Télécharger la vidéo</button><button class="btn" data-x="share" hidden>Partager…</button></div>
+    </div>
+    <p class="sh-msg" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script src="js/store.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/pitch.js"></script>
+<script src="js/scenarios.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
