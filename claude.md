@@ -12,7 +12,7 @@ Application web de tableau tactique de football pour une équipe amateur (foot �
 Les scripts sont des **scripts classiques**, chargés dans cet ordre à la fin de `<body>` :
 
 ```
-js/store.js → js/kit.js → js/pitch.js → js/scenarios.js → js/panels.js → js/export.js → js/app.js
+js/store.js → js/kit.js → js/pitch.js → js/scenarios.js → js/panels.js → js/export.js → js/intro.js → js/app.js
 ```
 
 - Pas de `import`/`export`, ni de `type="module"`. Chrome bloque les modules en `file://`, et c'était la cause d'un bug précédent (page vide).
@@ -34,6 +34,7 @@ js/pitch.js     Terrain SVG : rendu, glisser-déposer, flèches, gomme, passe an
 js/scenarios.js Scénarios prêts à l'emploi (SCENARIOS) et applyScenario(id)
 js/panels.js    Panneau latéral : onglets Équipe / Maillot / Tactiques
 js/export.js    Fenêtre « Partager » : vidéo MP4, image PNG, fichier .tactique.json (export/import). Un seul nom global : EXP
+js/intro.js     Présentation à la première visite (11 diapositives animées en SVG/SMIL, puis repères sur l'écran). Un seul nom global : INTRO
 js/app.js       Point d'entrée : relie en-tête, outils, séquence et panneau
 ```
 
@@ -78,7 +79,9 @@ js/app.js       Point d'entrée : relie en-tête, outils, séquence et panneau
 - Ne pas utiliser `scrollIntoView` dans le terrain : sur téléphone il faisait défiler toute la page (en-tête et menu remontaient). La rangée d'étapes défile en réglant `scrollLeft`.
 - Une étape ouverte affiche une croix sur sa pastille pour la supprimer (il n'y a plus de bouton séparé).
 - La fenêtre Partager devient un panneau qui monte du bas sur téléphone.
-- Plein écran (`#tFull`, dernière pastille des interrupteurs) : classe `body.full` qui masque en-tête, panneau et navigation ; sur ordinateur, terrain sur toute la hauteur avec outils et lecture dans une colonne à droite ; sur téléphone, terrain sur toute la largeur et outils sur une rangée dessous. API plein écran du navigateur en plus quand elle existe (pas sur iPhone). Échap ou le même bouton pour sortir.
+- Plein écran (`#tFull`, dernière pastille des interrupteurs) : classe `body.full` qui masque en-tête, panneau et navigation ; sur ordinateur, terrain sur toute la hauteur avec outils et lecture dans une colonne à droite ; sur téléphone, même disposition qu'en temps normal (outils dans la colonne de droite) sans en-tête ni navigation. API plein écran du navigateur en plus quand elle existe (pas sur iPhone). Échap ou le même bouton pour sortir.
+- Téléphone : le système de jeu reste dans l'en-tête (`.brand` en `display:contents`, `.fmtrow` réduit au sélecteur `.sys`, mot « Système » dans un `<em>` masqué). Le format se change dans l'onglet Équipe.
+- Présentation (`INTRO` dans intro.js, clé `tactique-intro-v1`) : lancée par app.js à la première visite, et par le bouton « Revoir la présentation » (Style → Affichage, `data-act=intro` → événement `intro`). Diapositives : écran d'ouverture « infinity dev présente », toutes les fonctions, fin « Application conçue par infinity dev ». Puis repères (`.in-hole`) sur `.tools`, `#pitch`, `#addStep`, `#play`, `#tFull`, `.tabs`. Éviter les classes de l'app (ex. `.play`) dans le HTML des diapositives.
 - Retour au terrain sur téléphone : `repaint()` (app.js) affiche `.loader` sur `.board` et redessine le terrain, car le terrain resté caché revenait parfois blanc. `.board.loading` est aussi présent au démarrage.
 
 ## Maillot du gardien
@@ -131,6 +134,7 @@ js/app.js       Point d'entrée : relie en-tête, outils, séquence et panneau
 - `tactique-tab` : dernier onglet ouvert
 - `tactique-theme` : `light` (défaut), `dark` ou `auto` ; bouton lune/soleil dans l'en-tête (`#themeBtn`) et Style → Affichage
 - `tactique-formations-v1` : formations personnalisées
+- `tactique-intro-v1` : présentation déjà vue
 
 Si la forme de l'état change, il faut garder la compatibilité ou convertir les anciennes données (vérifier `v`).
 
@@ -144,6 +148,7 @@ Si la forme de l'état change, il faut garder la compatibilité ou convertir les
 ## Limites connues
 
 - Les données restent dans le navigateur, sur un seul appareil : pas de partage entre coéquipiers.
+- Enregistrement sur téléphone (`pointer:coarse` + partage de fichiers possible) : « Enregistrer dans la galerie » ouvre la feuille de partage (`navigator.share`, choix « Enregistrer la vidéo » sur iPhone) ; « Télécharger le fichier » en second. Le lien de téléchargement est ajouté dans la fenêtre `#share` (modale : le reste de la page est inerte, Safari ignorait le clic).
 - Partage : la vidéo est dessinée sur un canvas 1080 × 1920 (redessin complet en Canvas 2D, le terrain et les maillots sont convertis une fois en images depuis le SVG). Elle est encodée image par image avec WebCodecs (H.264) puis assemblée en MP4 par le petit écrivain `mp4()` : durée exacte, plus rapide que le temps réel. Sans WebCodecs, secours en temps réel avec MediaRecorder (moins fiable : l'encodeur peut perdre la fin).
 - Pas d'export PDF.
 - Changer de format ou de système efface les étapes, parce que le nombre de joueurs change.

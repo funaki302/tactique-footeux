@@ -27,12 +27,17 @@ Ce document décrit **tout ce que l'application fait aujourd'hui**, écran par �
 - **Panneau latéral** à droite (environ 320 à 400 px), avec trois onglets : **Équipe**, **Style**, **Tactiques**. Il défile indépendamment.
 
 ### Téléphone (≤ 760 px)
-- **En-tête compact** sur deux lignes : maillot, nom de l'équipe, annuler/rétablir, puis format et système.
+- **En-tête compact** sur une ligne : maillot, nom de l'équipe, **système de jeu** (menu déroulant), thème, annuler/rétablir. Le format (5, 7, 9, 11) se change dans l'onglet Équipe.
 - **Un seul écran à la fois**, choisi par une **barre de navigation en bas** : Terrain, Équipe, Style, Tactiques. L'onglet actif est mis en évidence (icône dans une pastille bleue).
 - **Écran Terrain sans défilement :** outils (icône + libellé court), terrain le plus grand possible, pastilles d'étapes, barre de lecture.
 - **Bulle d'aide** posée par-dessus le terrain, qui s'efface après quelques secondes.
 - La fenêtre **Partager** devient un panneau qui monte du bas.
-- **Plein écran** (bouton à quatre coins avec les interrupteurs) : seuls le terrain, les outils et la lecture restent. Sur ordinateur, terrain sur toute la hauteur et outils à droite ; sur téléphone, terrain sur toute la largeur et outils sur une rangée dessous.
+- **Plein écran** (bouton à quatre coins avec les interrupteurs) : seuls le terrain, les outils et la lecture restent. Sur ordinateur, terrain sur toute la hauteur et outils à droite ; sur téléphone, terrain sur toute la largeur avec les outils dans la colonne de droite.
+- **Présentation à la première visite** : diapositives animées sur fond marine (glisser ou flèches pour avancer, « Passer » à tout moment) :
+  1. écran d'ouverture avec le logo infinity qui se dessine, « infinity dev présente » ;
+  2. l'équipe sur le terrain ; 3. déplacer les joueurs (doigt animé) ; 4. courses et passes ; 5. séquence en étapes et consignes ; 6. lecture, vitesse et traces ; 7. les 12 scénarios ; 8. formations et rôles ; 9. style (maillots, terrains, thème) ; 10. partage (vidéo, image, fichier) ;
+  11. « Prêt à coacher ? » avec « Application conçue par infinity dev ».
+  Puis des **repères lumineux** sur l'écran réel : outils, terrain, « Ajouter l'étape », Lire, plein écran, menu. Bouton **Revoir la présentation** dans Style → Affichage. Animations coupées si l'appareil demande moins de mouvement.
 - **Indicateur de chargement** sur le terrain au démarrage et au retour depuis un onglet du menu.
 - Respect de l'encoche et de la barre du bas de l'iPhone ; pas de zoom automatique dans les champs (texte à 16 px).
 - **Écrans bas (≤ 700 px de haut) :** libellés des outils masqués, contrôles plus compacts.
@@ -235,7 +240,9 @@ Bouton **Partager** dans la barre de lecture, qui ouvre une fenêtre avec trois 
   - en bas : « Étape 2 / 3 », légende Course / Passe, consigne de l'étape sur deux lignes, barre de progression.
 - Pause plus longue sur les étapes qui ont une consigne, le temps de la lire.
 - Barre de progression pendant la création, bouton **Annuler**.
-- Une fois prête : aperçu qui se lance tout seul, **Télécharger la vidéo**, et **Partager…** (envoi direct vers WhatsApp etc.) si l'appareil le permet.
+- Une fois prête : aperçu qui se lance tout seul, puis :
+  - ordinateur : **Télécharger la vidéo**, et **Partager…** si l'appareil le permet ;
+  - téléphone : **Enregistrer dans la galerie** (feuille de partage, choix « Enregistrer la vidéo » sur iPhone, ou WhatsApp directement) et **Télécharger le fichier** (app Fichiers, dossier Téléchargements). L'image et le fichier de tactique passent aussi par la feuille de partage sur téléphone.
 - Technique actuelle : encodage image par image en H.264 (WebCodecs) puis assemblage MP4, donc durée exacte et création plus rapide que le temps réel. Secours : enregistrement en temps réel (MediaRecorder, MP4 ou WebM) si WebCodecs n'existe pas.
 
 ### Image du terrain (PNG)

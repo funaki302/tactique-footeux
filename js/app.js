@@ -16,7 +16,7 @@
     document.querySelectorAll('#fmt button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === S.fmt));
     // Systèmes de base, puis « Mes formations » de ce format (et celle de la tactique ouverte si elle vient d'ailleurs)
     $('#formation').innerHTML = sysOptions();
-    $('.sys span').textContent = 'Système ' + S.formation;
+    $('.sys span').innerHTML = '<em>Système </em>' + esc(S.formation);
     // Bouton clair / sombre : l'icône montre le mode vers lequel on passe
     const dark = isDark();
     $('#themeBtn').innerHTML = dark ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
@@ -247,5 +247,10 @@
   EXP.mount();
   all('all');
   requestAnimationFrame(() => requestAnimationFrame(() => $('.board').classList.remove('loading')));
+
+  // Présentation : à la première visite, et sur demande depuis Style → Affichage
+  const intro = () => { if (isFull()) setFull(false); view('pitch'); INTRO.start(); };
+  document.addEventListener('intro', intro);
+  if (!INTRO.seen()) setTimeout(intro, 300);
 
 }

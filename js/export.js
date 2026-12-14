@@ -382,22 +382,37 @@ const EXP = (() => {
   }
 
   /* ---------- Fenêtre Partager ---------- */
+  // Le lien est placé dans la fenêtre : quand elle est ouverte en modal, le reste de la page est inerte
+  // et Safari sur iPhone ignorait le clic sur un lien ajouté dans <body>.
   function download(blob, name) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const a = document.createElement('a'), url = URL.createObjectURL(blob);
+    a.href = url; a.download = name; a.rel = 'noopener'; a.hidden = true;
+    (dlg && dlg.open ? dlg : document.body).appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
+  // Partage natif (feuille de partage du téléphone) : renvoie 'ok', 'abort' ou 'no'
   async function share(blob, name) {
     try {
       const file = new File([blob], name, { type: blob.type });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: S.name }); return true; }
-    } catch (e) { if (e.name === 'AbortError') return true; }
-    return false;
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: S.name }); return 'ok'; }
+    } catch (e) { if (e.name === 'AbortError') return 'abort'; }
+    return 'no';
   }
   const canShareFiles = () => {
     try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.mp4', { type: 'video/mp4' })] })); } catch (e) { return false; }
   };
+  // Téléphone ou tablette : on enregistre par la feuille de partage (« Enregistrer la vidéo » met la vidéo dans Photos)
+  const touchSave = () => matchMedia('(pointer:coarse)').matches && canShareFiles();
+  async function saveOut(blob, name, what) {
+    if (touchSave()) {
+      const r = await share(blob, name);
+      if (r === 'ok') { say(what === 'video' ? 'Vidéo envoyée. Pour la garder dans la galerie, choisissez « Enregistrer la vidéo » dans le menu.' : 'C\'est fait.'); return; }
+      if (r === 'abort') { say(what === 'video' ? 'Dans le menu de partage, « Enregistrer la vidéo » la met dans la galerie.' : ''); return; }
+    }
+    download(blob, name);
+    say(what === 'video' ? 'Vidéo téléchargée. Sur iPhone, elle est dans l\'app Fichiers, dossier Téléchargements.'
+      : what === 'img' ? 'Image téléchargée.' : 'Fichier téléchargé. Votre coéquipier l\'ouvre avec « Importer un fichier ».');
+  }
   function say(t, err) { const m = dlg.querySelector('.sh-msg'); m.textContent = t; m.classList.toggle('err', !!err); }
 
   function resetResult() {
@@ -436,7 +451,11 @@ const EXP = (() => {
       lastBlob = r.blob; lastName = r.name; lastUrl = URL.createObjectURL(r.blob);
       const res = dlg.querySelector('.sh-result');
       res.querySelector('video').src = lastUrl;
-      res.querySelector('[data-x=share]').hidden = !canShareFiles();
+      // Téléphone : le bouton principal ouvre la feuille de partage pour enregistrer dans la galerie
+      const ts = touchSave();
+      res.querySelector('[data-x=dl]').textContent = ts ? 'Enregistrer dans la galerie' : 'Télécharger la vidéo';
+      const sb = res.querySelector('[data-x=share]');
+      sb.hidden = !canShareFiles(); sb.textContent = ts ? 'Télécharger le fichier' : 'Partager…'; sb.dataset.mode = ts ? 'file' : 'share';
       res.hidden = false;
       res.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       res.querySelector('video').play().catch(() => {});
@@ -462,14 +481,19 @@ const EXP = (() => {
         case 'close': dlg.close(); break;
         case 'video': onVideo(); break;
         case 'cancel': if (busy) busy.cancel(); break;
-        case 'dl': if (lastBlob) download(lastBlob, lastName); break;
-        case 'share': if (lastBlob && !(await share(lastBlob, lastName))) say('Le partage direct n\'est pas disponible ici : téléchargez la vidéo puis envoyez-la.', true); break;
+        case 'dl': if (lastBlob) saveOut(lastBlob, lastName, 'video'); break;
+        case 'share':
+          if (!lastBlob) break;
+          if (b.dataset.mode === 'file') { download(lastBlob, lastName); say('Vidéo téléchargée. Sur iPhone, elle est dans l\'app Fichiers, dossier Téléchargements.'); break; }
+          if ((await share(lastBlob, lastName)) === 'no') say('Le partage direct n\'est pas disponible ici : téléchargez la vidéo puis envoyez-la.', true);
+          break;
         case 'img': {
-          try { const r = await makeImage(); download(r.blob, r.name); say('Image téléchargée.'); }
-          catch (err) { say('L\'image n\'a pas pu être créée.', true); }
+          let r;
+          try { r = await makeImage(); } catch (err) { say('L\'image n\'a pas pu être créée.', true); break; }
+          saveOut(r.blob, r.name, 'img');
           break;
         }
-        case 'json': { const r = tacticFile(); download(r.blob, r.name); say('Fichier téléchargé. Votre coéquipier l\'ouvre avec « Importer un fichier ».'); break; }
+        case 'json': { const r = tacticFile(); saveOut(r.blob, r.name, 'json'); break; }
       }
     });
     dlg.querySelector('[data-x=import]').addEventListener('change', async e => {

@@ -134,7 +134,8 @@ ${gcol('gtrim', 'Col et manches', S.gkKit.trim)}${gcol('gnum', 'Numéro', S.gkKi
 ${k.img ? '<button class="btn danger" data-act="noimg">Retirer l\'image</button>' : ''}</div>
 <p class="toast" aria-live="polite">${esc(msg)}</p></section>
 <section class="card"><h2>Affichage</h2>
-<div class="themes" role="group" aria-label="Thème">${[['light', 'Clair'], ['dark', 'Sombre'], ['auto', 'Comme l\'appareil']].map(([v, l]) => `<button data-theme="${v}" aria-pressed="${theme() === v}">${l}</button>`).join('')}</div></section>
+<div class="themes" role="group" aria-label="Thème">${[['light', 'Clair'], ['dark', 'Sombre'], ['auto', 'Comme l\'appareil']].map(([v, l]) => `<button data-theme="${v}" aria-pressed="${theme() === v}">${l}</button>`).join('')}</div>
+<button class="btn outline" data-act="intro" style="margin-top:12px;width:100%">Revoir la présentation de l'application</button></section>
 <button class="btn ghost" data-act="kitreset">Revenir au maillot de l'équipe</button>`;
 }
 
@@ -267,6 +268,7 @@ function onClick(e) {
   if (b.dataset.open) { openTactic(b.dataset.open); msg = 'Tactique ouverte.'; render(); return; }
   if (b.dataset.rm) { deleteTactic(b.dataset.rm); msg = 'Tactique supprimée.'; render(); return; }
   switch (b.dataset.act) {
+    case 'intro': document.dispatchEvent(new CustomEvent('intro')); return;
     case 'add': {
       before();
       const id = 'p' + Date.now().toString(36);
