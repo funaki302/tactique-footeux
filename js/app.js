@@ -3,7 +3,7 @@
 {
   const renderPanel = render;
   const $ = s => document.querySelector(s);
-  let noteT = 0;
+  let noteT = 0, noteOpen = false;
   const HINTS = {
     move: 'Glissez pour déplacer, touchez pour passer.',
     run: 'Glissez depuis un joueur. Le rond au milieu courbe la course.',
@@ -38,7 +38,7 @@
     $('#steps').innerHTML = S.frames.map((_, i) => {
       const cur = i === ui.step && !ui.playing;
       const done = ui.step >= 0 && i < ui.step;
-      return `<span class="stepw${cur ? ' cur' : ''}" role="listitem"><button class="step" data-step="${i}" aria-current="${i === ui.step}">${done ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' : ''}Étape ${i + 1}</button>${cur ? `<button class="stepx" data-del="${i}" aria-label="Supprimer l'étape ${i + 1}" title="Supprimer l'étape"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>` : ''}</span>`;
+      return `<span class="stepw${cur ? ' cur' : ''}" role="listitem"><button class="step" data-step="${i}" aria-current="${i === ui.step}">${done ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' : ''}Étape ${i + 1}</button>${cur ? `<button class="stepn" data-note aria-label="Consigne de l'étape ${i + 1}" aria-expanded="${noteOpen}" title="Consigne"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="stepx" data-del="${i}" aria-label="Supprimer l'étape ${i + 1}" title="Supprimer l'étape"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>` : ''}</span>`;
     }).join('');
     $('#addStep').disabled = ui.playing;
     // Fait défiler seulement la rangée d'étapes (scrollIntoView faisait remonter toute la page sur téléphone)
@@ -47,6 +47,7 @@
     // Consigne de l'étape ouverte
     const sn = $('#stepNote'), fr = ui.step >= 0 && !ui.playing ? S.frames[ui.step] : null;
     $('#noteCard').hidden = !fr;
+    $('#noteCard').classList.toggle('open', noteOpen);
     if (fr) {
       if (document.activeElement !== sn) sn.value = fr.note || '';
       $('#noteLbl').textContent = `Consigne de l'étape ${ui.step + 1}`;
@@ -120,6 +121,8 @@
   };
   $('#steps').addEventListener('click', e => {
     if (ui.playing) return;
+    // Téléphone : le crayon de l'étape ouverte affiche ou masque la consigne
+    if (e.target.closest('[data-note]')) { noteOpen = !noteOpen; seq(); if (noteOpen) $('#stepNote').focus(); return; }
     const x = e.target.closest('[data-del]');
     if (x) { const i = +x.dataset.del; before(); S.frames.splice(i, 1); ui.step = -1; emit('pitch'); say(`Étape ${i + 1} supprimée. Ctrl+Z ou ↶ pour annuler.`); return; }
     const b = e.target.closest('[data-step]'); if (b) load(+b.dataset.step);

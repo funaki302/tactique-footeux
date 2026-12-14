@@ -179,9 +179,25 @@ function pt(e) {
 }
 const posOf = (t, i) => t === 'h' ? S.home[i] : t === 'o' ? S.opp[i] : S.ball;
 
+// Au doigt, on attrape le joueur (ou le ballon) le plus proche même si on le touche à côté
+function nearestObj(p) {
+  const R = 75, cand = [];
+  if (Math.hypot(S.ball.x - p.x, S.ball.y - p.y) < 40) return { dataset: { t: 'b', i: '0' } };
+  S.home.forEach((q, i) => cand.push(['h', i, q]));
+  if (S.showOpp) S.opp.forEach((q, i) => cand.push(['o', i, q]));
+  let best = null, bd = R;
+  cand.forEach(([t, i, q]) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = { dataset: { t, i: String(i) } }; } });
+  return best;
+}
 function down(e) {
   if (ui.playing || e.button > 0) return;
-  const p = pt(e), g = e.target.closest('[data-t]');
+  const p = pt(e);
+  let g = e.target.closest('[data-t]');
+  if (!g && e.pointerType !== 'mouse' && ui.tool !== 'erase' && !e.target.closest('[data-h]')) {
+    // Course enchaînée : partir du bout d'une flèche reste prioritaire
+    const chain = (ui.tool === 'run' || ui.tool === 'pass') && S.arrows.some(a => a.k === ui.tool && Math.hypot(a.x2 - p.x, a.y2 - p.y) < 30);
+    if (!chain) g = nearestObj(p);
+  }
   if (ui.tool === 'erase') {
     const a = e.target.closest('[data-a]');
     if (a) { before(); S.arrows.splice(+a.dataset.a, 1); emit('pitch'); }
