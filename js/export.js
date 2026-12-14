@@ -401,8 +401,19 @@ const EXP = (() => {
   const canShareFiles = () => {
     try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.mp4', { type: 'video/mp4' })] })); } catch (e) { return false; }
   };
-  // Téléphone ou tablette : on enregistre par la feuille de partage (« Enregistrer la vidéo » met la vidéo dans Photos)
-  const touchSave = () => matchMedia('(pointer:coarse)').matches && canShareFiles();
+  // iPhone et iPad : on enregistre par la feuille de partage (« Enregistrer la vidéo » met la vidéo dans Photos).
+  // Android : la feuille de partage n'a pas d'option « Enregistrer », on télécharge donc directement
+  // (la vidéo va dans Téléchargements et apparaît dans la Galerie). Le partage reste en second bouton.
+  const UA = navigator.userAgent;
+  const IOS = /iP(hone|ad|od)/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ANDROID = /Android/i.test(UA);
+  // Navigateur intégré d'une application (WhatsApp, Facebook, Instagram…) : les téléchargements y sont souvent bloqués
+  const IN_APP = /; wv\)|FBAN|FBAV|FB_IAB|Instagram|Messenger|WhatsApp|Snapchat|TikTok|musical_ly|Line\/|GSA\//i.test(UA);
+  const touchSave = () => (IOS || (ANDROID && IN_APP)) && canShareFiles();
+  const DL_MSG = IOS ? 'Vidéo téléchargée : elle est dans l\'app Fichiers, dossier Téléchargements.'
+    : ANDROID ? 'Vidéo téléchargée : elle est dans Téléchargements et dans la Galerie (album Download). Rien ne s\'est passé ? Ouvrez la page dans Chrome.'
+    : 'Vidéo téléchargée.';
+  const IN_APP_MSG = 'Vous êtes dans le navigateur d\'une application : le téléchargement peut y être bloqué. Ouvrez la page dans Chrome ou Safari (menu ⋮ ou ⋯, « Ouvrir dans le navigateur »).';
   async function saveOut(blob, name, what) {
     if (touchSave()) {
       const r = await share(blob, name);
@@ -410,8 +421,10 @@ const EXP = (() => {
       if (r === 'abort') { say(what === 'video' ? 'Dans le menu de partage, « Enregistrer la vidéo » la met dans la galerie.' : ''); return; }
     }
     download(blob, name);
-    say(what === 'video' ? 'Vidéo téléchargée. Sur iPhone, elle est dans l\'app Fichiers, dossier Téléchargements.'
-      : what === 'img' ? 'Image téléchargée.' : 'Fichier téléchargé. Votre coéquipier l\'ouvre avec « Importer un fichier ».');
+    say(what === 'video' ? DL_MSG
+      : what === 'img' ? (ANDROID ? 'Image téléchargée : elle est dans Téléchargements et dans la Galerie.' : 'Image téléchargée.')
+      : 'Fichier téléchargé. Votre coéquipier l\'ouvre avec « Importer un fichier ».', false);
+    if (IN_APP) setTimeout(() => say(IN_APP_MSG, true), 2500);
   }
   function say(t, err) { const m = dlg.querySelector('.sh-msg'); m.textContent = t; m.classList.toggle('err', !!err); }
 
@@ -455,11 +468,12 @@ const EXP = (() => {
       const ts = touchSave();
       res.querySelector('[data-x=dl]').textContent = ts ? 'Enregistrer dans la galerie' : 'Télécharger la vidéo';
       const sb = res.querySelector('[data-x=share]');
-      sb.hidden = !canShareFiles(); sb.textContent = ts ? 'Télécharger le fichier' : 'Partager…'; sb.dataset.mode = ts ? 'file' : 'share';
+      sb.hidden = !canShareFiles(); sb.textContent = ts ? 'Télécharger le fichier' : ANDROID ? 'Partager (WhatsApp…)' : 'Partager…'; sb.dataset.mode = ts ? 'file' : 'share';
       res.hidden = false;
       res.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       res.querySelector('video').play().catch(() => {});
-      say(r.ext === 'mp4' ? 'Vidéo prête.' : 'Vidéo prête (WebM). Certaines messageries préfèrent le MP4 : utilisez Chrome ou Edge à jour pour l\'obtenir.');
+      if (IN_APP && !canShareFiles()) say(IN_APP_MSG, true);
+      else say(r.ext === 'mp4' ? 'Vidéo prête.' : 'Vidéo prête (WebM). Certaines messageries préfèrent le MP4 : utilisez Chrome ou Edge à jour pour l\'obtenir.');
     } catch (e) {
       prog.hidden = true;
       say(e.message === 'empty' ? 'Rien à animer pour l\'instant.' : 'La vidéo n\'a pas pu être créée. Si le maillot utilise une image importée, essayez avec un motif.', true);
@@ -484,7 +498,7 @@ const EXP = (() => {
         case 'dl': if (lastBlob) saveOut(lastBlob, lastName, 'video'); break;
         case 'share':
           if (!lastBlob) break;
-          if (b.dataset.mode === 'file') { download(lastBlob, lastName); say('Vidéo téléchargée. Sur iPhone, elle est dans l\'app Fichiers, dossier Téléchargements.'); break; }
+          if (b.dataset.mode === 'file') { download(lastBlob, lastName); say(DL_MSG); break; }
           if ((await share(lastBlob, lastName)) === 'no') say('Le partage direct n\'est pas disponible ici : téléchargez la vidéo puis envoyez-la.', true);
           break;
         case 'img': {

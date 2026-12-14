@@ -242,7 +242,9 @@ Bouton **Partager** dans la barre de lecture, qui ouvre une fenêtre avec trois 
 - Barre de progression pendant la création, bouton **Annuler**.
 - Une fois prête : aperçu qui se lance tout seul, puis :
   - ordinateur : **Télécharger la vidéo**, et **Partager…** si l'appareil le permet ;
-  - téléphone : **Enregistrer dans la galerie** (feuille de partage, choix « Enregistrer la vidéo » sur iPhone, ou WhatsApp directement) et **Télécharger le fichier** (app Fichiers, dossier Téléchargements). L'image et le fichier de tactique passent aussi par la feuille de partage sur téléphone.
+  - iPhone : **Enregistrer dans la galerie** (feuille de partage, choix « Enregistrer la vidéo », ou WhatsApp directement) et **Télécharger le fichier** (app Fichiers, dossier Téléchargements) ;
+  - Android : **Télécharger la vidéo** (dossier Téléchargements, visible dans la Galerie) et **Partager (WhatsApp…)** ;
+  - page ouverte dans le navigateur d'une application (WhatsApp, Facebook, Instagram…) : message qui conseille de l'ouvrir dans Chrome ou Safari, car le téléchargement y est souvent bloqué.
 - Technique actuelle : encodage image par image en H.264 (WebCodecs) puis assemblage MP4, donc durée exacte et création plus rapide que le temps réel. Secours : enregistrement en temps réel (MediaRecorder, MP4 ou WebM) si WebCodecs n'existe pas.
 
 ### Image du terrain (PNG)
