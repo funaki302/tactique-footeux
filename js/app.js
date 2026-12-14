@@ -182,7 +182,17 @@
   // Onglets
   // Onglets ; sur téléphone, la barre du bas bascule entre le terrain et le panneau
   // Sur téléphone, le terrain caché reste dessiné (dégradés des maillots) mais n'est plus atteignable
-  const view = v => { document.body.dataset.view = v; $('.stage').inert = v === 'panel' && isPhone(); };
+  // Retour au terrain : indicateur de chargement, puis terrain redessiné (sur téléphone le navigateur
+  // ne repeint pas toujours le terrain resté caché, ce qui donnait un écran blanc)
+  const repaint = () => {
+    const b = $('.board'); b.classList.add('loading');
+    requestAnimationFrame(() => { draw(); requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove('loading'))); });
+  };
+  const view = v => {
+    const back = v === 'pitch' && document.body.dataset.view === 'panel';
+    document.body.dataset.view = v; $('.stage').inert = v === 'panel' && isPhone();
+    if (back && isPhone()) repaint();
+  };
   const setView = v => { view(v); renderPanel(); };
   document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
     const t = b.dataset.tab;
@@ -193,6 +203,31 @@
   }));
   view('pitch');
   PHONE.addEventListener('change', () => { view(document.body.dataset.view); renderPanel(); });
+
+  // Plein écran : le terrain et ses outils occupent tout l'écran (API plein écran si le navigateur l'a,
+  // sinon seulement la mise en page, comme sur iPhone)
+  const isFull = () => document.body.classList.contains('full');
+  const setFull = on => {
+    if (on) view('pitch');
+    document.body.classList.toggle('full', on);
+    const b = $('#tFull'), t = on ? 'Quitter le plein écran' : 'Plein écran';
+    b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', t); b.title = t; b.querySelector('span').textContent = t;
+    repaint();
+  };
+  $('#tFull').addEventListener('click', () => {
+    const on = !isFull(), d = document, r = d.documentElement;
+    setFull(on);
+    try {
+      if (on && !d.fullscreenElement) { const p = (r.requestFullscreen || r.webkitRequestFullscreen)?.call(r, { navigationUI: 'hide' }); p?.catch?.(() => {}); }
+      if (!on && d.fullscreenElement) d.exitFullscreen().catch(() => {});
+    } catch {}
+    if (on) say('Plein écran. Touchez le même bouton pour revenir.');
+  });
+  // Échap ou geste du navigateur : on quitte aussi la mise en page plein écran
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull()) setFull(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && isFull() && !document.fullscreenElement && !$('#share').open) setFull(false);
+  });
 
   // Consigne : enregistrée pendant la saisie, sans reconstruire l'interface
   $('#stepNote').addEventListener('input', e => {
@@ -211,5 +246,6 @@
 
   EXP.mount();
   all('all');
+  requestAnimationFrame(() => requestAnimationFrame(() => $('.board').classList.remove('loading')));
 
 }

@@ -32,6 +32,8 @@ Ce document décrit **tout ce que l'application fait aujourd'hui**, écran par �
 - **Écran Terrain sans défilement :** outils (icône + libellé court), terrain le plus grand possible, pastilles d'étapes, barre de lecture.
 - **Bulle d'aide** posée par-dessus le terrain, qui s'efface après quelques secondes.
 - La fenêtre **Partager** devient un panneau qui monte du bas.
+- **Plein écran** (bouton à quatre coins avec les interrupteurs) : seuls le terrain, les outils et la lecture restent. Sur ordinateur, terrain sur toute la hauteur et outils à droite ; sur téléphone, terrain sur toute la largeur et outils sur une rangée dessous.
+- **Indicateur de chargement** sur le terrain au démarrage et au retour depuis un onglet du menu.
 - Respect de l'encoche et de la barre du bas de l'iPhone ; pas de zoom automatique dans les champs (texte à 16 px).
 - **Écrans bas (≤ 700 px de haut) :** libellés des outils masqués, contrôles plus compacts.
 

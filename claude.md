@@ -78,6 +78,8 @@ js/app.js       Point d'entrée : relie en-tête, outils, séquence et panneau
 - Ne pas utiliser `scrollIntoView` dans le terrain : sur téléphone il faisait défiler toute la page (en-tête et menu remontaient). La rangée d'étapes défile en réglant `scrollLeft`.
 - Une étape ouverte affiche une croix sur sa pastille pour la supprimer (il n'y a plus de bouton séparé).
 - La fenêtre Partager devient un panneau qui monte du bas sur téléphone.
+- Plein écran (`#tFull`, dernière pastille des interrupteurs) : classe `body.full` qui masque en-tête, panneau et navigation ; sur ordinateur, terrain sur toute la hauteur avec outils et lecture dans une colonne à droite ; sur téléphone, terrain sur toute la largeur et outils sur une rangée dessous. API plein écran du navigateur en plus quand elle existe (pas sur iPhone). Échap ou le même bouton pour sortir.
+- Retour au terrain sur téléphone : `repaint()` (app.js) affiche `.loader` sur `.board` et redessine le terrain, car le terrain resté caché revenait parfois blanc. `.board.loading` est aussi présent au démarrage.
 
 ## Maillot du gardien
 
